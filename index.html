@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>快速記帳</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #64748b;
+      --border: #dce3ea;
+      --primary: #06c755;
+      --primary-dark: #05a847;
+      --secondary-bg: #eef2f6;
+      --danger: #dc2626;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px 14px 36px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-size: 15px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .sync-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sync-btn:active { background: var(--secondary-bg); }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { margin-bottom: 12px; position: relative; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .req::after { content: " *"; color: var(--danger); }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.14);
+    }
+    textarea { resize: vertical; min-height: 70px; font-family: inherit; }
+
+    .amount-input {
+      font-size: 26px;
+      font-weight: 700;
+      padding: 10px 12px;
+      letter-spacing: 0.5px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* 店家模糊搜尋下拉清單 */
+    .combo-wrap { position: relative; }
+    .combo-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+      line-height: 22px;
+      text-align: center;
+      cursor: pointer;
+      display: none;
+    }
+    .combo-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 30;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      display: none;
+    }
+    .combo-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .combo-item:last-child { border-bottom: none; }
+    .combo-item:active, .combo-item:hover { background: #f0fdf4; }
+    .combo-empty {
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* 選填折疊區塊 */
+    details.card { padding: 0; overflow: hidden; }
+    details.card summary {
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.card summary::-webkit-details-marker { display: none; }
+    details.card summary::after {
+      content: "展開 ▾";
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.card[open] summary::after { content: "收合 ▴"; }
+    .details-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .banner-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .banner-setup { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .userid-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      word-break: break-all;
+      border: 1px dashed #93c5fd;
+    }
+    .copy-btn {
+      margin-top: 8px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 99;
+      display: none;
+      white-space: nowrap;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>快速記帳</h1>
+    <button type="button" class="sync-btn" id="syncBtn">↻ 同步選項</button>
+  </div>
+
+  <div id="setupBanner" class="banner banner-setup">
+    <div><strong>初次安全設定：</strong>請複製下方你的 LINE User ID，貼入 Google Apps Script 的 <code>ALLOWED_USER_IDS</code> 並重新部署。</div>
+    <div id="detectedUserId" class="userid-box"></div>
+    <button type="button" class="copy-btn" id="copyUserIdBtn">一鍵複製 User ID</button>
+  </div>
+
+  <div id="errorBanner" class="banner banner-error"></div>
+
+  <form id="ledgerForm" autocomplete="off">
+    <!-- 日常必填區 -->
+    <div class="card">
+      <div class="section-title">
+        <span>金額與分類（必填）</span>
+        <span id="syncStatus">載入選項中...</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="origAmount" class="req">原幣金額</label>
+          <input id="origAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" class="amount-input" required />
+        </div>
+        <div class="field">
+          <label for="currency" class="req">幣別</label>
+          <select id="currency" required></select>
+        </div>
+      </div>
+
+      <div class="field hidden" id="twdFieldWrap">
+        <label for="twdAmount">台幣金額（外幣選填）</label>
+        <input id="twdAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="若試算表 I 欄有匯率公式請留空" />
+        <div class="hint">僅在外幣且 I 欄無自動公式時才需手動輸入</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="mainCategory" class="req">主類別</label>
+          <select id="mainCategory" required></select>
+        </div>
+        <div class="field">
+          <label for="subCategory" class="req">子類別</label>
+          <select id="subCategory" required></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="paymentMethod" class="req">支付工具</label>
+        <select id="paymentMethod" required></select>
+      </div>
+
+      <div class="field">
+        <label for="merchantInput">店家 / 品牌（可搜尋或自由輸入）</label>
+        <div class="combo-wrap">
+          <input id="merchantInput" type="text" placeholder="輸入關鍵字搜尋，例如：八方、7-11" />
+          <button type="button" class="combo-clear" id="merchantClear" aria-label="清除">×</button>
+          <div id="merchantList" class="combo-list"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="item">品項</label>
+        <input id="item" type="text" placeholder="例如：鍋貼10顆+酸辣湯" />
+      </div>
+    </div>
+
+    <!-- 時空與帳務預設區 -->
+    <div class="card">
+      <div class="section-title"><span>時空與交易類型（已自動預設）</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="date" class="req">消費日期</label>
+          <input id="date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="timeSlot" class="req">消費時段</label>
+          <select id="timeSlot" required></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="location" class="req">地點 / 城市</label>
+          <select id="location" required></select>
+        </div>
+        <div class="field">
+          <label for="txType" class="req">交易類型</label>
+          <select id="txType" required></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 財務結構與心理分析（預設折疊） -->
+    <details class="card" id="optionalSection">
+      <summary>財務結構與心理情境（選填）</summary>
+      <div class="details-body">
+        <div class="grid-2">
+          <div class="field">
+            <label for="needType">需求屬性</label>
+            <select id="needType"></select>
+          </div>
+          <div class="field">
+            <label for="projectTag">專案標籤</label>
+            <select id="projectTag"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="companion">同行對象</label>
+            <select id="companion"></select>
+          </div>
+          <div class="field">
+            <label for="satisfaction">滿意度 (1-5)</label>
+            <select id="satisfaction"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="motivation">動機與情境標籤</label>
+          <select id="motivation"></select>
+        </div>
+
+        <div class="field">
+          <label for="note">備註心得</label>
+          <textarea id="note" placeholder="記錄消費心得、折價資訊或檢討..."></textarea>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" id="saveMoreBtn">儲存並再記一筆</button>
+      <button type="submit" class="btn btn-primary" id="saveCloseBtn">儲存並關閉</button>
+    </div>
+  </form>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ============== 請修改下方兩行設定 ==============
+    const LIFF_ID = 'PASTE_YOUR_LIFF_ID_HERE';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbye17CjFQj-zLEepmcjETOVqiLfcew_oKxKPV4oZoULNXl8kwhN7mg6U9m14xRqFxBt/exec';
+    // 預設地點（可改為 苗栗、高雄、台北 / 新北、線上）
+    const DEFAULT_LOCATION = '苗栗';
+    // ===============================================
+
+    const LOCAL_CACHE_KEY = 'LINE_LEDGER_OPTIONS_CACHE_V1';
+    let accessToken = '';
+    let optionsData = null;
+
+    const el = (id) => document.getElementById(id);
+
+    async function initApp() {
+      setDefaultDate();
+      bindEvents();
+
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+        accessToken = liff.getAccessToken();
+
+        // 先載入本機快取讓畫面瞬間可用，再背景驗證或更新
+        const cached = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (cached) {
+          optionsData = JSON.parse(cached);
+          renderOptions(optionsData);
+          el('syncStatus').textContent = '已就緒';
+        }
+        await loadOptions(false);
+      } catch (err) {
+        showError('LIFF 初始化失敗：' + err.message);
+      }
+    }
+
+    async function loadOptions(forceRefresh) {
+      el('syncStatus').textContent = forceRefresh ? '同步中...' : '連線中...';
+      try {
+        const url = `${GAS_API_URL}?action=options&refresh=${forceRefresh ? '1' : '0'}&accessToken=${encodeURIComponent(accessToken)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.ok) {
+          if (data.needSetup && data.detectedUserId) {
+            el('detectedUserId').textContent = data.detectedUserId;
+            el('setupBanner').style.display = 'block';
+            el('syncStatus').textContent = '待設定白名單';
+            return;
+          }
+          showError(data.error || '無法讀取選項設定');
+          el('syncStatus').textContent = '讀取失敗';
+          return;
+        }
+
+        el('errorBanner').style.display = 'none';
+        el('setupBanner').style.display = 'none';
+        optionsData = data.options;
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(optionsData));
+        renderOptions(optionsData);
+        el('syncStatus').textContent = '已同步 ' + (optionsData.syncedAt || '');
+        if (forceRefresh) showToast('已同步最新選項');
+      } catch (err) {
+        showError('連線 GAS 失敗，請確認 GAS_API_URL 與部署權限：' + err.message);
+        el('syncStatus').textContent = '連線失敗';
+      }
+    }
+
+    function renderOptions(opt) {
+      fillSelect('timeSlot', opt.timeSlots, false);
+      autoSelectTimeSlot(opt.timeSlots);
+
+      fillSelect('location', opt.locations, false);
+      selectByKeyword('location', DEFAULT_LOCATION);
+
+      fillSelect('txType', opt.txTypes, false);
+      selectByKeyword('txType', '支出');
+
+      fillSelect('currency', opt.currencies, false);
+      selectByKeyword('currency', 'TWD');
+      toggleTwdField();
+
+      fillSelect('paymentMethod', opt.paymentMethods, false);
+      fillSelect('mainCategory', opt.mainCategories, false);
+      updateSubCategories();
+
+      // 選填下拉選單（第 1 個為空白不填）
+      fillSelect('needType', opt.needTypes, true);
+      fillSelect('projectTag', opt.projectTags, true);
+      selectByKeyword('projectTag', '無專案');
+      fillSelect('companion', opt.companions, true);
+      fillSelect('motivation', opt.motivations, true);
+      fillSelect('satisfaction', opt.satisfactions, true);
+    }
+
+    function fillSelect(id, list, allowEmpty) {
+      const select = el(id);
+      const prevValue = select.value;
+      select.innerHTML = '';
+      if (allowEmpty) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = '（不填）';
+        select.appendChild(emptyOpt);
+      }
+      (list || []).forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item;
+        option.textContent = item;
+        select.appendChild(option);
+      });
+      if (prevValue && (list || []).includes(prevValue)) {
+        select.value = prevValue;
+      }
+    }
+
+    function selectByKeyword(id, keyword) {
+      const select = el(id);
+      for (const opt of select.options) {
+        if (opt.value.trim() === keyword || opt.value.includes(keyword)) {
+          select.value = opt.value;
+          return;
+        }
+      }
+    }
+
+    function setDefaultDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      el('date').value = `${y}-${m}-${d}`;
+    }
+
+    function autoSelectTimeSlot(timeSlots) {
+      if (!timeSlots || !timeSlots.length) return;
+      const h = new Date().getHours();
+      let keyword = '深夜';
+      if (h >= 5 && h < 8) keyword = '清晨';
+      else if (h >= 8 && h < 11) keyword = '早上';
+      else if (h >= 11 && h < 14) keyword = '中午';
+      else if (h >= 14 && h < 17) keyword = '下午';
+      else if (h >= 17 && h < 19) keyword = '傍晚';
+      else if (h >= 19 && h < 23) keyword = '晚上';
+      selectByKeyword('timeSlot', keyword);
+    }
+
+    function updateSubCategories() {
+      if (!optionsData) return;
+      const mainCat = el('mainCategory').value;
+      const subs = (optionsData.subCategoriesMap && optionsData.subCategoriesMap[mainCat]) || [];
+      fillSelect('subCategory', subs, subs.length === 0);
+    }
+
+    function toggleTwdField() {
+      const isTwd = el('currency').value.trim().toUpperCase() === 'TWD';
+      el('twdFieldWrap').classList.toggle('hidden', isTwd);
+      if (isTwd) el('twdAmount').value = '';
+    }
+
+    // 店家模糊搜尋下拉控制
+    function renderMerchantSuggestions(query) {
+      const listEl = el('merchantList');
+      const merchants = (optionsData && optionsData.merchants) || [];
+      const q = (query || '').trim().toLowerCase();
+
+      const filtered = q
+        ? merchants.filter((m) => m.toLowerCase().includes(q)).slice(0, 40)
+        : merchants.slice(0, 30);
+
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'combo-empty';
+        empty.textContent = '無符合常用店家，將直接儲存你輸入的名稱';
+        listEl.appendChild(empty);
+      } else {
+        filtered.forEach((name) => {
+          const item = document.createElement('div');
+          item.className = 'combo-item';
+          item.textContent = name;
+          item.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            el('merchantInput').value = name;
+            el('merchantClear').style.display = 'block';
+            listEl.style.display = 'none';
+          });
+          listEl.appendChild(item);
+        });
+      }
+      listEl.style.display = 'block';
+    }
+
+    function bindEvents() {
+      el('syncBtn').addEventListener('click', () => loadOptions(true));
+      el('mainCategory').addEventListener('change', updateSubCategories);
+      el('currency').addEventListener('change', toggleTwdField);
+
+      const mInput = el('merchantInput');
+      const mClear = el('merchantClear');
+      const mList = el('merchantList');
+
+      mInput.addEventListener('focus', () => renderMerchantSuggestions(mInput.value));
+      mInput.addEventListener('input', () => {
+        mClear.style.display = mInput.value ? 'block' : 'none';
+        renderMerchantSuggestions(mInput.value);
+      });
+      mInput.addEventListener('blur', () => {
+        setTimeout(() => { mList.style.display = 'none'; }, 120);
+      });
+      mClear.addEventListener('click', () => {
+        mInput.value = '';
+        mClear.style.display = 'none';
+        mInput.focus();
+      });
+
+      el('copyUserIdBtn').addEventListener('click', async () => {
+        const text = el('detectedUserId').textContent.trim();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製 User ID');
+        } catch {
+          showToast('請長按上方文字複製');
+        }
+      });
+
+      el('ledgerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitRecord(true);
+      });
+
+      el('saveMoreBtn').addEventListener('click', () => {
+        if (!el('ledgerForm').reportValidity()) return;
+        submitRecord(false);
+      });
+    }
+
+    async function submitRecord(closeAfterSave) {
+      if (!accessToken) {
+        showError('尚未取得 LINE 憑證，請重新開啟表單。');
+        return;
+      }
+
+      const record = {
+        date: el('date').value,
+        timeSlot: el('timeSlot').value,
+        location: el('location').value,
+        txType: el('txType').value,
+        origAmount: el('origAmount').value,
+        currency: el('currency').value,
+        twdAmount: el('twdAmount').value,
+        paymentMethod: el('paymentMethod').value,
+        mainCategory: el('mainCategory').value,
+        subCategory: el('subCategory').value,
+        merchant: el('merchantInput').value.trim(),
+        item: el('item').value.trim(),
+        needType: el('needType').value,
+        projectTag: el('projectTag').value,
+        companion: el('companion').value,
+        motivation: el('motivation').value,
+        satisfaction: el('satisfaction').value,
+        note: el('note').value.trim()
+      };
+
+      setSubmitting(true);
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accessToken, record })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          showError(data.error || '寫入失敗');
+          setSubmitting(false);
+          return;
+        }
+
+        // 若在 LINE 聊天室內開啟，自動發送記帳摘要卡片回聊天室（不消耗推播額度）
+        if (liff.isInClient()) {
+          try {
+            const summaryLines = [
+              `✅ 已記帳（第 ${data.row} 列）`,
+              `日期：${record.date.replace(/-/g, '/')}｜${record.timeSlot}`,
+              `金額：${record.origAmount} ${record.currency}（${record.txType}）`,
+              `分類：${record.mainCategory} / ${record.subCategory}`,
+              `支付：${record.paymentMethod}`
+            ];
+            if (record.merchant || record.item) {
+              summaryLines.push(`明細：${[record.merchant, record.item].filter(Boolean).join(' - ')}`);
+            }
+            await liff.sendMessages([{ type: 'text', text: summaryLines.join('\n') }]);
+          } catch (msgErr) {
+            // 未開啟 chat_message.write 權限時略過發訊，不影響記帳成功
+          }
+        }
+
+        if (closeAfterSave && liff.isInClient()) {
+          liff.closeWindow();
+          return;
+        }
+
+        // 「儲存並再記一筆」：保留日期、時段、地點與支付工具，清空單筆明細
+        el('origAmount').value = '';
+        el('twdAmount').value = '';
+        el('merchantInput').value = '';
+        el('merchantClear').style.display = 'none';
+        el('item').value = '';
+        el('note').value = '';
+        el('needType').value = '';
+        el('companion').value = '';
+        el('motivation').value = '';
+        el('satisfaction').value = '';
+        el('optionalSection').open = false;
+        showToast(`✅ 已寫入第 ${data.row} 列`);
+        el('origAmount').focus();
+      } catch (err) {
+        showError('傳送失敗：' + err.message);
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
+    function setSubmitting(loading) {
+      el('saveCloseBtn').disabled = loading;
+      el('saveMoreBtn').disabled = loading;
+      el('saveCloseBtn').textContent = loading ? '儲存中...' : '儲存並關閉';
+    }
+
+    function showError(msg) {
+      const box = el('errorBanner');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

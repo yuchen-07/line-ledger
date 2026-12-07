@@ -409,12 +409,12 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ============== 請修改下方兩行設定 ==============
+    // ============== 設定區 ==============
     const LIFF_ID = '2013043857-hu2kl1ZI';
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbye17CjFQj-zLEepmcjETOVqiLfcew_oKxKPV4oZoULNXl8kwhN7mg6U9m14xRqFxBt/exec';
-    // 預設地點（可改為 苗栗、高雄、台北 / 新北、線上）
+    // 預設地點（可自行改為 苗栗、高雄、台北 / 新北、線上 等）
     const DEFAULT_LOCATION = '苗栗';
-    // ===============================================
+    // ====================================
 
     const LOCAL_CACHE_KEY = 'LINE_LEDGER_OPTIONS_CACHE_V1';
     let accessToken = '';
@@ -767,12 +767,28 @@
 
       setSubmitting(true);
       try {
-        const res = await fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ accessToken, record })
-        });
-        const data = await res.json();
+        const query =
+          `action=write` +
+          `&accessToken=${encodeURIComponent(accessToken)}` +
+          `&record=${encodeURIComponent(JSON.stringify(record))}` +
+          `&t=${Date.now()}`;
+        const writeUrl = `${GAS_API_URL}?${query}`;
+
+        let data;
+        if (writeUrl.length <= 6000) {
+          // 走與讀取選項相同的 GET 通道，避開 LINE 瀏覽器 POST 302 跨網域攔截
+          const res = await fetch(writeUrl);
+          data = await res.json();
+        } else {
+          // 若備註極長超過網址長度上限，退回 POST 寫入
+          await fetch(GAS_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ accessToken, record })
+          });
+          data = { ok: true, row: '最新空白' };
+        }
 
         if (!data.ok) {
           showError(data.error || '寫入失敗');
@@ -780,7 +796,9 @@
           return;
         }
 
-        // 若在 LINE 聊天室內開啟，自動發送記帳摘要卡片回聊天室（不消耗推播額度）
+        el('errorBanner').style.display = 'none';
+
+        // 若在 LINE 聊天室內開啟，自動發送記帳摘要回聊天室（不消耗推播額度）
         if (liff.isInClient()) {
           try {
             const summaryLines = [

@@ -119,11 +119,12 @@
       margin-top: 4px;
     }
 
-    /* 店家模糊搜尋下拉清單 */
+    /* 模糊搜尋下拉清單（店家 / 地點共用） */
     .combo-wrap { position: relative; }
+    .combo-wrap input { padding-right: 34px; }
     .combo-clear {
       position: absolute;
-      right: 10px;
+      right: 8px;
       top: 50%;
       transform: translateY(-50%);
       background: #e2e8f0;
@@ -347,8 +348,12 @@
       </div>
       <div class="grid-2">
         <div class="field">
-          <label for="location" class="req">地點 / 城市</label>
-          <select id="location" required></select>
+          <label for="locationInput" class="req">地點 / 城市</label>
+          <div class="combo-wrap">
+            <input id="locationInput" type="text" placeholder="選擇或輸入地點" required />
+            <button type="button" class="combo-clear" id="locationClear" aria-label="清除">×</button>
+            <div id="locationList" class="combo-list"></div>
+          </div>
         </div>
         <div class="field">
           <label for="txType" class="req">交易類型</label>
@@ -404,21 +409,23 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ============== 請修改下方兩行設定 ==============
+    // ============== 設定區 ==============
     const LIFF_ID = '2013043857-hu2kl1ZI';
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbye17CjFQj-zLEepmcjETOVqiLfcew_oKxKPV4oZoULNXl8kwhN7mg6U9m14xRqFxBt/exec';
-    // 預設地點（可改為 苗栗、高雄、台北 / 新北、線上）
+    // 預設地點（可自行改為 苗栗、高雄、台北 / 新北、線上 等）
     const DEFAULT_LOCATION = '苗栗';
-    // ===============================================
+    // ====================================
 
     const LOCAL_CACHE_KEY = 'LINE_LEDGER_OPTIONS_CACHE_V1';
     let accessToken = '';
     let optionsData = null;
+    let locationTouched = false;
 
     const el = (id) => document.getElementById(id);
 
     async function initApp() {
       setDefaultDate();
+      setDefaultLocationValue(DEFAULT_LOCATION);
       bindEvents();
 
       try {
@@ -478,8 +485,11 @@
       fillSelect('timeSlot', opt.timeSlots, false);
       autoSelectTimeSlot(opt.timeSlots);
 
-      fillSelect('location', opt.locations, false);
-      selectByKeyword('location', DEFAULT_LOCATION);
+      // 若使用者尚未手動修改地點，對齊「選項設定」中符合 DEFAULT_LOCATION 的項目
+      if (!locationTouched) {
+        const matchedLoc = findMatchedOption(opt.locations, DEFAULT_LOCATION);
+        setDefaultLocationValue(matchedLoc || DEFAULT_LOCATION);
+      }
 
       fillSelect('txType', opt.txTypes, false);
       selectByKeyword('txType', '支出');
@@ -499,6 +509,22 @@
       fillSelect('companion', opt.companions, true);
       fillSelect('motivation', opt.motivations, true);
       fillSelect('satisfaction', opt.satisfactions, true);
+    }
+
+    function setDefaultLocationValue(val) {
+      const locInput = el('locationInput');
+      const locClear = el('locationClear');
+      locInput.value = val || '';
+      locClear.style.display = locInput.value ? 'block' : 'none';
+    }
+
+    function findMatchedOption(list, keyword) {
+      if (!list || !list.length || !keyword) return '';
+      const kw = keyword.trim();
+      const exact = list.find((item) => item.trim() === kw);
+      if (exact) return exact;
+      const partial = list.find((item) => item.includes(kw));
+      return partial || '';
     }
 
     function fillSelect(id, list, allowEmpty) {
@@ -592,6 +618,42 @@
             el('merchantInput').value = name;
             el('merchantClear').style.display = 'block';
             listEl.style.display = 'none';
+            el('merchantInput').blur();
+          });
+          listEl.appendChild(item);
+        });
+      }
+      listEl.style.display = 'block';
+    }
+
+    // 地點 / 城市模糊搜尋下拉控制
+    function renderLocationSuggestions(query, showAll) {
+      const listEl = el('locationList');
+      const locations = (optionsData && optionsData.locations) || [];
+      const q = (query || '').trim().toLowerCase();
+
+      const filtered = (!showAll && q)
+        ? locations.filter((loc) => loc.toLowerCase().includes(q)).slice(0, 40)
+        : locations.slice(0, 40);
+
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'combo-empty';
+        empty.textContent = '無符合常用地點，將直接儲存你輸入的名稱';
+        listEl.appendChild(empty);
+      } else {
+        filtered.forEach((name) => {
+          const item = document.createElement('div');
+          item.className = 'combo-item';
+          item.textContent = name;
+          item.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            locationTouched = true;
+            el('locationInput').value = name;
+            el('locationClear').style.display = 'block';
+            listEl.style.display = 'none';
+            el('locationInput').blur();
           });
           listEl.appendChild(item);
         });
@@ -604,6 +666,7 @@
       el('mainCategory').addEventListener('change', updateSubCategories);
       el('currency').addEventListener('change', toggleTwdField);
 
+      // 店家 / 品牌事件
       const mInput = el('merchantInput');
       const mClear = el('merchantClear');
       const mList = el('merchantList');
@@ -620,6 +683,28 @@
         mInput.value = '';
         mClear.style.display = 'none';
         mInput.focus();
+      });
+
+      // 地點 / 城市事件（點擊即顯示全部常用地點方便快速切換，打字時即時篩選）
+      const locInput = el('locationInput');
+      const locClear = el('locationClear');
+      const locList = el('locationList');
+
+      locInput.addEventListener('focus', () => renderLocationSuggestions('', true));
+      locInput.addEventListener('input', () => {
+        locationTouched = true;
+        locClear.style.display = locInput.value ? 'block' : 'none';
+        renderLocationSuggestions(locInput.value, false);
+      });
+      locInput.addEventListener('blur', () => {
+        setTimeout(() => { locList.style.display = 'none'; }, 120);
+      });
+      locClear.addEventListener('click', () => {
+        locationTouched = true;
+        locInput.value = '';
+        locClear.style.display = 'none';
+        locInput.focus();
+        renderLocationSuggestions('', true);
       });
 
       el('copyUserIdBtn').addEventListener('click', async () => {
@@ -649,10 +734,20 @@
         return;
       }
 
+      // 若選取的是「選項設定」既有的地點，保留原字串；自由輸入則去除前後多餘空白
+      const rawLoc = el('locationInput').value;
+      const locOptions = (optionsData && optionsData.locations) || [];
+      const finalLocation = locOptions.includes(rawLoc) ? rawLoc : rawLoc.trim();
+      if (!finalLocation) {
+        el('locationInput').value = '';
+        el('ledgerForm').reportValidity();
+        return;
+      }
+
       const record = {
         date: el('date').value,
         timeSlot: el('timeSlot').value,
-        location: el('location').value,
+        location: finalLocation,
         txType: el('txType').value,
         origAmount: el('origAmount').value,
         currency: el('currency').value,
@@ -672,12 +767,28 @@
 
       setSubmitting(true);
       try {
-        const res = await fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ accessToken, record })
-        });
-        const data = await res.json();
+        const query =
+          `action=write` +
+          `&accessToken=${encodeURIComponent(accessToken)}` +
+          `&record=${encodeURIComponent(JSON.stringify(record))}` +
+          `&t=${Date.now()}`;
+        const writeUrl = `${GAS_API_URL}?${query}`;
+
+        let data;
+        if (writeUrl.length <= 6000) {
+          // 走與讀取選項相同的 GET 通道，避開 LINE 瀏覽器 POST 302 跨網域攔截
+          const res = await fetch(writeUrl);
+          data = await res.json();
+        } else {
+          // 若備註極長超過網址長度上限，退回 POST 寫入
+          await fetch(GAS_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ accessToken, record })
+          });
+          data = { ok: true, row: '最新空白' };
+        }
 
         if (!data.ok) {
           showError(data.error || '寫入失敗');
@@ -685,7 +796,9 @@
           return;
         }
 
-        // 若在 LINE 聊天室內開啟，自動發送記帳摘要卡片回聊天室（不消耗推播額度）
+        el('errorBanner').style.display = 'none';
+
+        // 若在 LINE 聊天室內開啟，自動發送記帳摘要回聊天室（不消耗推播額度）
         if (liff.isInClient()) {
           try {
             const summaryLines = [

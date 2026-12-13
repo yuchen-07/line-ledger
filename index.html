@@ -141,17 +141,21 @@
       align-items: center;
       gap: 8px;
     }
+    .banner-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .banner-link {
-      border: none;
+      border: 1px solid rgba(0, 0, 0, 0.08);
       background: #ffffff;
       color: inherit;
       border-radius: 8px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      border: 1px solid rgba(0, 0, 0, 0.08);
     }
 
     .userid-box {
@@ -263,6 +267,35 @@
       margin-bottom: 5px;
       color: var(--subtext);
     }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .label-row label { margin-bottom: 0; }
+    .quick-date-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .mini-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--subtext);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+    .mini-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: #c2cdc8;
+    }
+
     .req::after { content: " *"; color: var(--accent); }
 
     input, select, textarea {
@@ -311,7 +344,7 @@
     }
     .calc-key {
       flex: 1;
-      height: 32px;
+      height: 33px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -322,6 +355,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .calc-key:active { background: var(--primary-soft); border-color: var(--primary); }
     .calc-key-eq {
@@ -428,6 +463,16 @@
       font-weight: 600;
     }
     details.card[open] summary::after { content: "收合"; }
+    .opt-badge {
+      margin-left: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      display: none;
+    }
     .details-body {
       padding: 12px 14px 14px;
       border-top: 1px solid var(--border);
@@ -481,7 +526,7 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      margin: 10px 0 12px;
+      margin: 10px 0 0;
       scrollbar-width: none;
     }
     .filter-bar::-webkit-scrollbar { display: none; }
@@ -506,9 +551,15 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--subtext);
       margin-bottom: 8px;
       padding: 0 2px;
+      gap: 8px;
+    }
+    .recent-subtotal {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
     }
     .rec-list {
       display: flex;
@@ -606,6 +657,9 @@
       color: var(--subtext);
       margin-top: 2px;
     }
+    .pm-fields { transition: opacity 0.2s; }
+    .pm-fields.dimmed { opacity: 0.55; }
+
     .toggle {
       position: relative;
       width: 46px;
@@ -645,7 +699,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
@@ -659,12 +713,33 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .tpl-manage-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tpl-move-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--subtext);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tpl-move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .tpl-del-btn {
       border: 1px solid #e6cbcb;
       background: var(--danger-soft);
       color: var(--danger);
-      border-radius: 8px;
-      padding: 5px 10px;
+      border-radius: 7px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -725,7 +800,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: #ffffff;
       border-radius: 14px;
       padding: 18px;
@@ -738,7 +813,7 @@
       color: var(--text);
     }
     .modal-desc {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 13px;
       color: var(--subtext);
       line-height: 1.5;
@@ -748,6 +823,11 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 12px;
+    }
+    .backup-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      min-height: 110px;
     }
 
     /* Toast */
@@ -798,7 +878,10 @@
       <!-- 編輯中提示條 -->
       <div id="editModeBanner" class="banner banner-edit hidden">
         <span id="editModeText">正在編輯第 #0 列</span>
-        <button type="button" class="banner-link" id="cancelEditBtn">取消編輯</button>
+        <div class="banner-actions">
+          <button type="button" class="banner-link" id="duplicateEditBtn">複製為新帳</button>
+          <button type="button" class="banner-link" id="cancelEditBtn">取消</button>
+        </div>
       </div>
 
       <!-- 專案模式提示條 -->
@@ -831,7 +914,7 @@
             </div>
           </div>
 
-          <!-- 單手算式鍵列 -->
+          <!-- 單手算式鍵列（不搶焦點、不閃退鍵盤） -->
           <div class="calc-bar" aria-label="快速算式符號">
             <button type="button" class="calc-key" data-op="+">＋</button>
             <button type="button" class="calc-key" data-op="-">－</button>
@@ -888,7 +971,13 @@
           </div>
           <div class="grid-2">
             <div class="field">
-              <label for="date" class="req">消費日期</label>
+              <div class="label-row">
+                <label for="date" class="req">消費日期</label>
+                <div class="quick-date-btns">
+                  <button type="button" class="mini-pill" id="dateTodayBtn">今天</button>
+                  <button type="button" class="mini-pill" id="dateYesterdayBtn">昨天</button>
+                </div>
+              </div>
               <input id="date" type="date" required />
             </div>
             <div class="field">
@@ -914,7 +1003,9 @@
 
         <!-- 選填折疊區塊 -->
         <details class="card" id="optionalSection">
-          <summary>財務結構與心理情境（選填）</summary>
+          <summary>
+            <span>財務結構與心理情境（選填）<span id="optFilledBadge" class="opt-badge"></span></span>
+          </summary>
           <div class="details-body">
             <div class="grid-2">
               <div class="field">
@@ -978,7 +1069,7 @@
 
       <div class="recent-meta">
         <span id="recentCountText">尚未載入</span>
-        <span>點擊任一筆即可修改或刪除</span>
+        <span id="recentSubtotalText" class="recent-subtotal"></span>
       </div>
 
       <div id="recentList" class="rec-list">
@@ -986,7 +1077,7 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 3：助理設定（專案模式／模板／預設） ==================== -->
+    <!-- ==================== 分頁 3：助理設定（專案模式／模板／備份） ==================== -->
     <section id="tab-settings" class="tab-pane">
       <!-- 專案 / 旅遊模式設定 -->
       <div class="card">
@@ -1001,7 +1092,7 @@
           </label>
         </div>
 
-        <div id="pmFields">
+        <div id="pmFields" class="pm-fields">
           <div class="field">
             <label for="pmProjectTag">鎖定專案標籤</label>
             <select id="pmProjectTag"></select>
@@ -1051,18 +1142,19 @@
           <button type="button" class="text-action" id="resetTplBtn">恢復預設範例</button>
         </div>
         <div id="tplManageList"></div>
-        <div class="hint" style="margin-top:10px;">在「記帳」頁填好欄位後點右上角「＋ 存為模板」，即可建立自己的常用按鈕。</div>
+        <div class="hint" style="margin-top:10px;">在「記帳」頁填好欄位後點右上角「＋ 存為模板」，即可建立常用按鈕並用 ↑ ↓ 排序。</div>
       </div>
 
-      <!-- 系統維護 -->
+      <!-- 系統維護與備份 -->
       <div class="card">
         <div class="section-head">
-          <span class="section-title">系統狀態與維護</span>
+          <span class="section-title">系統維護與設定備份</span>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn btn-secondary btn-sm" id="forceSyncSettingsBtn">強制同步選項</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="clearCacheBtn">清除本機快取</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearCacheBtn">清除選項快取</button>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="openBackupModalBtn" style="width:100%; margin-top:8px;">匯出 / 匯入模板與模式設定</button>
         <div class="hint" id="sysUserInfo" style="margin-top:8px;">LINE 驗證狀態：載入中...</div>
       </div>
     </section>
@@ -1116,6 +1208,22 @@
     </div>
   </div>
 
+  <!-- 備份 / 還原設定 Modal -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 class="modal-title">備份與還原本機設定</h3>
+      <p class="modal-desc">可複製下方 JSON 存到 LINE Keep / 備忘錄；換手機或清除快取後貼回即可還原所有模板與專案模式。</p>
+      <div class="field">
+        <textarea id="backupJsonArea" class="backup-textarea" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="backupCopyBtn">複製設定 JSON</button>
+        <button type="button" class="btn btn-primary btn-sm" id="backupImportBtn">套用貼上的設定</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="backupCloseBtn" style="width:100%; margin-top:8px;">關閉</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -1123,6 +1231,7 @@
     const LIFF_ID = '2013043857-hu2kl1ZI';
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbye17CjFQj-zLEepmcjETOVqiLfcew_oKxKPV4oZoULNXl8kwhN7mg6U9m14xRqFxBt/exec';
     const FALLBACK_DEFAULT_LOCATION = '苗栗';
+    const EXCLUDED_NET_CATS = ['收入', '內部轉帳', '其他'];
 
     const KEYS = {
       OPTIONS: 'LINE_LEDGER_OPTIONS_CACHE_V2',
@@ -1187,18 +1296,25 @@
     let recentLoaded = false;
     let currentFilter = 'all';
     let locationTouched = false;
-    let editTarget = null; // { row, fp } | null
+    let defaultsApplied = false;
+    let isSubmitting = false;
+    let editTarget = null; // { row, fp, snapshot } | null
     let pendingDeepLink = parseUrlParams();
 
     const el = (id) => document.getElementById(id);
 
-    // ============== 初始化流程 ==============
+    // ============== 初始化流程（含 Phase 3.3 修補 ＋ 併發加速） ==============
     async function initApp() {
-      setDefaultDate();
+      setDateByOffset(0);
       bindEvents();
       renderTemplateBar();
       renderTemplateManageList();
       loadSettingsUI();
+
+      // 若網址一開始就帶有 tab=recent 或 tab=settings，立刻切過去減少等待體感
+      if (pendingDeepLink.tab === 'recent' || pendingDeepLink.tab === 'settings') {
+        switchTab(pendingDeepLink.tab);
+      }
 
       // 先載入本機快取選項，讓表單瞬間可操作
       const cached = safeJsonParse(localStorage.getItem(KEYS.OPTIONS), null);
@@ -1216,44 +1332,77 @@
           return;
         }
         accessToken = liff.getAccessToken();
-        await loadOptions(false);
-        await handleDeepLinkIfNeeded();
+
+        // Phase 3.3 修補：liff.init() 後補讀一次網址參數，確保 iOS liff.state 已還原
+        const refreshedLink = parseUrlParams();
+        if (refreshedLink.tab) pendingDeepLink = refreshedLink;
+
+        if (pendingDeepLink && pendingDeepLink.tab === 'recent') {
+          pendingDeepLink = null;
+          switchTab('recent');
+          await Promise.all([loadOptions(false), loadRecentRecords(false)]);
+        } else if (pendingDeepLink && pendingDeepLink.tab === 'settings') {
+          pendingDeepLink = null;
+          switchTab('settings');
+          await loadOptions(false);
+        } else if (pendingDeepLink && pendingDeepLink.tab === 'edit' && pendingDeepLink.row > 0) {
+          const link = pendingDeepLink;
+          pendingDeepLink = null;
+          await Promise.all([loadOptions(false), loadRecentRecords(true)]);
+          const found = recentRecords.find((r) => r.row === link.row && (!link.fp || r.fp === link.fp));
+          if (found) {
+            enterEditMode(found);
+          } else {
+            switchTab('recent');
+            showToast('找不到第 #' + link.row + ' 列，已切換至近期列表');
+          }
+        } else {
+          pendingDeepLink = null;
+          await loadOptions(false);
+        }
       } catch (err) {
         showError('LIFF 初始化失敗：' + err.message);
       }
     }
 
+    // Phase 3.3 修補：完整相容 iOS / Android LINE LIFF 的 liff.state
     function parseUrlParams() {
       const sp = new URLSearchParams(window.location.search);
-      return {
-        tab: sp.get('tab') || '',
-        row: sp.get('row') ? parseInt(sp.get('row'), 10) : 0,
-        fp: sp.get('fp') || ''
-      };
+      let tab = sp.get('tab') || '';
+      let row = sp.get('row') ? parseInt(sp.get('row'), 10) : 0;
+      let fp = sp.get('fp') || '';
+
+      if (!tab && sp.get('liff.state')) {
+        let stateStr = sp.get('liff.state');
+        try {
+          if (stateStr.includes('%3F') || stateStr.includes('%3D')) {
+            stateStr = decodeURIComponent(stateStr);
+          }
+        } catch {}
+        const qIdx = stateStr.indexOf('?');
+        const queryPart = qIdx !== -1 ? stateStr.slice(qIdx + 1) : stateStr.replace(/^\//, '');
+        const nested = new URLSearchParams(queryPart);
+        tab = nested.get('tab') || '';
+        row = nested.get('row') ? parseInt(nested.get('row'), 10) : 0;
+        fp = nested.get('fp') || '';
+      }
+      return { tab, row: isNaN(row) ? 0 : row, fp };
     }
 
-    async function handleDeepLinkIfNeeded() {
-      if (!pendingDeepLink || !pendingDeepLink.tab) return;
-      const link = pendingDeepLink;
-      pendingDeepLink = null;
-
-      if (link.tab === 'recent') {
-        switchTab('recent');
-        return;
-      }
-      if (link.tab === 'settings') {
-        switchTab('settings');
-        return;
-      }
-      if (link.tab === 'edit' && link.row > 0) {
-        await loadRecentRecords(true);
-        const found = recentRecords.find((r) => r.row === link.row && (!link.fp || r.fp === link.fp));
-        if (found) {
-          enterEditMode(found);
-        } else {
-          switchTab('recent');
-          showToast('找不到第 #' + link.row + ' 列，已切換至近期列表');
+    // ============== 網路封裝（18 秒逾時防呆） ==============
+    async function fetchJsonWithTimeout(url, timeoutMs = 18000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        return await res.json();
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('連線逾時，請確認網路訊號後重試');
         }
+        throw err;
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -1289,8 +1438,7 @@
       el('syncStatus').textContent = forceRefresh ? '同步中...' : '連線中...';
       try {
         const url = `${GAS_API_URL}?action=options&refresh=${forceRefresh ? '1' : '0'}&accessToken=${encodeURIComponent(accessToken)}&t=${Date.now()}`;
-        const res = await fetch(url);
-        const data = await res.json();
+        const data = await fetchJsonWithTimeout(url);
 
         if (!data.ok) {
           if (data.needSetup && data.detectedUserId) {
@@ -1310,8 +1458,9 @@
         optionsData = data.options;
         localStorage.setItem(KEYS.OPTIONS, JSON.stringify(optionsData));
 
+        const wasApplied = defaultsApplied;
         renderOptions(optionsData);
-        if (!editTarget) applyModeDefaults(false);
+        if (!editTarget && !wasApplied) applyModeDefaults(false);
 
         el('syncStatus').textContent = '同步 ' + (optionsData.syncedAt || '');
         el('sysUserInfo').textContent = currentUserId
@@ -1320,20 +1469,22 @@
 
         if (forceRefresh) showToast('已同步最新試算表選項');
       } catch (err) {
-        showError('連線 GAS 失敗，請確認網路與部署狀態：' + err.message);
+        showError('連線 GAS 失敗：' + err.message);
         el('syncStatus').textContent = '連線失敗';
       }
     }
 
     function renderOptions(opt) {
+      const shouldApplyInitialDefaults = !editTarget && !defaultsApplied;
+
       fillSelect('timeSlot', opt.timeSlots, false);
-      if (!editTarget) autoSelectTimeSlot(opt.timeSlots);
+      if (shouldApplyInitialDefaults) autoSelectTimeSlot(opt.timeSlots);
 
       fillSelect('txType', opt.txTypes, false);
-      if (!editTarget) selectByKeyword('txType', '支出');
+      if (shouldApplyInitialDefaults) selectByKeyword('txType', '支出');
 
       fillSelect('currency', opt.currencies, false);
-      if (!editTarget) selectByKeyword('currency', 'TWD');
+      if (shouldApplyInitialDefaults) selectByKeyword('currency', 'TWD');
 
       fillSelect('paymentMethod', opt.paymentMethods, false);
       fillSelect('mainCategory', opt.mainCategories, false);
@@ -1341,7 +1492,7 @@
 
       fillSelect('needType', opt.needTypes, true);
       fillSelect('projectTag', opt.projectTags, true);
-      if (!editTarget) selectByKeyword('projectTag', '無專案');
+      if (shouldApplyInitialDefaults) selectByKeyword('projectTag', '無專案');
       fillSelect('companion', opt.companions, true);
       fillSelect('motivation', opt.motivations, true);
       fillSelect('satisfaction', opt.satisfactions, true);
@@ -1352,6 +1503,41 @@
       fillSelect('pmPayment', opt.paymentMethods, true);
       loadSettingsUI();
       toggleTwdField();
+      updateOptionalBadge();
+
+      if (shouldApplyInitialDefaults) defaultsApplied = true;
+    }
+
+    // ============== 交易類型 <-> 主類別智慧連動 ==============
+    function syncCategoryFromTxType() {
+      if (!optionsData) return;
+      const tx = el('txType').value.trim();
+      const cats = optionsData.mainCategories || [];
+      if (tx === '收入' && cats.includes('收入')) {
+        el('mainCategory').value = '收入';
+        updateSubCategories();
+      } else if (tx === '內部轉帳' && cats.includes('內部轉帳')) {
+        el('mainCategory').value = '內部轉帳';
+        updateSubCategories();
+      } else if (tx === '支出' && (el('mainCategory').value === '收入' || el('mainCategory').value === '內部轉帳')) {
+        const fallbackCat = cats.includes('飲食') ? '飲食' : (cats.find((c) => !EXCLUDED_NET_CATS.includes(c)) || cats[0]);
+        if (fallbackCat) {
+          el('mainCategory').value = fallbackCat;
+          updateSubCategories();
+        }
+      }
+    }
+
+    function syncTxTypeFromCategory() {
+      const cat = el('mainCategory').value.trim();
+      const curTx = el('txType').value.trim();
+      if (cat === '收入') {
+        selectByKeyword('txType', '收入');
+      } else if (cat === '內部轉帳') {
+        selectByKeyword('txType', '內部轉帳');
+      } else if (!EXCLUDED_NET_CATS.includes(cat) && (curTx === '收入' || curTx === '內部轉帳')) {
+        selectByKeyword('txType', '支出');
+      }
     }
 
     // ============== 專案模式與預設值 ==============
@@ -1364,6 +1550,17 @@
         paymentMethod: '',
         rate: ''
       });
+    }
+
+    function readProjectModeFromUI() {
+      return {
+        enabled: el('pmEnabled').checked,
+        projectTag: el('pmProjectTag').value,
+        location: el('pmLocation').value.trim(),
+        currency: el('pmCurrency').value,
+        paymentMethod: el('pmPayment').value,
+        rate: el('pmRate').value.trim()
+      };
     }
 
     function getDefaultLocation() {
@@ -1402,11 +1599,13 @@
       }
       toggleTwdField();
       updateCalcAndFxPreview();
+      updateOptionalBadge();
     }
 
     function loadSettingsUI() {
       const pm = getProjectMode();
       el('pmEnabled').checked = Boolean(pm.enabled);
+      el('pmFields').classList.toggle('dimmed', !pm.enabled);
       if (pm.projectTag) setSelectValueSafe('pmProjectTag', pm.projectTag);
       el('pmLocation').value = pm.location || '';
       if (pm.currency) setSelectValueSafe('pmCurrency', pm.currency);
@@ -1558,7 +1757,7 @@
       return null;
     }
 
-    // ============== 快速模板管理 ==============
+    // ============== 快速模板管理（含排序） ==============
     function getTemplates() {
       const saved = safeJsonParse(localStorage.getItem(KEYS.TEMPLATES), null);
       if (Array.isArray(saved)) return saved;
@@ -1635,6 +1834,16 @@
       setTimeout(() => el('tplNameInput').focus(), 80);
     }
 
+    function moveTemplate(idx, delta) {
+      const list = getTemplates();
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      saveTemplates(list);
+    }
+
     function renderTemplateManageList() {
       const wrap = el('tplManageList');
       const list = getTemplates();
@@ -1643,7 +1852,7 @@
         wrap.innerHTML = '<div class="empty-state" style="padding:18px;">尚未建立任何模板</div>';
         return;
       }
-      list.forEach((tpl) => {
+      list.forEach((tpl, idx) => {
         const row = document.createElement('div');
         row.className = 'tpl-manage-item';
 
@@ -1658,6 +1867,23 @@
         info.appendChild(name);
         info.appendChild(desc);
 
+        const btns = document.createElement('div');
+        btns.className = 'tpl-manage-btns';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'tpl-move-btn';
+        upBtn.textContent = '↑';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => moveTemplate(idx, -1));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'tpl-move-btn';
+        downBtn.textContent = '↓';
+        downBtn.disabled = idx === list.length - 1;
+        downBtn.addEventListener('click', () => moveTemplate(idx, 1));
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'tpl-del-btn';
@@ -1668,8 +1894,12 @@
           showToast('已移除模板「' + tpl.name + '」');
         });
 
+        btns.appendChild(upBtn);
+        btns.appendChild(downBtn);
+        btns.appendChild(delBtn);
+
         row.appendChild(info);
-        row.appendChild(delBtn);
+        row.appendChild(btns);
         wrap.appendChild(row);
       });
     }
@@ -1740,6 +1970,7 @@
 
     // ============== 新增 / 編輯送出與刪除 ==============
     async function submitRecord(closeAfterSave) {
+      if (isSubmitting) return;
       if (!accessToken) {
         showError('尚未取得 LINE 憑證，請重新開啟表單。');
         return;
@@ -1785,7 +2016,6 @@
       setSubmitting(true);
       try {
         if (editTarget) {
-          // 編輯更新既有紀錄
           const updateUrl =
             `${GAS_API_URL}?action=update` +
             `&row=${editTarget.row}` +
@@ -1793,8 +2023,7 @@
             `&accessToken=${encodeURIComponent(accessToken)}` +
             `&record=${encodeURIComponent(JSON.stringify(record))}` +
             `&t=${Date.now()}`;
-          const res = await fetch(updateUrl);
-          const data = await res.json();
+          const data = await fetchJsonWithTimeout(updateUrl);
           if (!data.ok) {
             showError(data.error || '修改失敗');
             return;
@@ -1809,7 +2038,6 @@
           return;
         }
 
-        // 新增紀錄
         const query =
           `action=write` +
           `&accessToken=${encodeURIComponent(accessToken)}` +
@@ -1819,8 +2047,7 @@
 
         let data;
         if (writeUrl.length <= 6000) {
-          const res = await fetch(writeUrl);
-          data = await res.json();
+          data = await fetchJsonWithTimeout(writeUrl);
         } else {
           await fetch(GAS_API_URL, {
             method: 'POST',
@@ -1841,7 +2068,7 @@
         bumpUsageFreq('locations', record.location);
         recentLoaded = false;
 
-        // 觸發 Phase 1 Option A 免費 Reply 莫蘭迪收據與實餘卡片
+        // 觸發 Phase 1 免費 Reply 莫蘭迪收據與實餘卡片
         if (liff.isInClient()) {
           try {
             const detail = [record.merchant, record.item].filter(Boolean).join(' - ');
@@ -1859,7 +2086,6 @@
           return;
         }
 
-        // 儲存並再記一筆：清空單筆明細，維持日期、時段、支付工具與模式預設
         resetEntryDetailFields();
         showToast(`已入帳（第 #${data.row} 列）`);
         el('origAmount').focus();
@@ -1883,9 +2109,10 @@
       el('satisfaction').value = '';
       el('optionalSection').open = false;
       updateCalcAndFxPreview();
+      updateOptionalBadge();
     }
 
-    // ============== 近期紀錄頁（查／改／刪） ==============
+    // ============== 近期紀錄頁（查／改／刪 ＋ 小計 ＋ 徽章） ==============
     async function loadRecentRecords(silent) {
       if (!accessToken) return;
       if (!silent) {
@@ -1893,24 +2120,49 @@
       }
       try {
         const url = `${GAS_API_URL}?action=recent&limit=40&accessToken=${encodeURIComponent(accessToken)}&t=${Date.now()}`;
-        const res = await fetch(url);
-        const data = await res.json();
+        const data = await fetchJsonWithTimeout(url);
         if (!data.ok) {
           el('recentList').innerHTML = `<div class="empty-state">讀取失敗：${escapeHtml(data.error || '未知錯誤')}</div>`;
           return;
         }
         recentRecords = data.records || [];
         recentLoaded = true;
+        updateFilterPillCounts();
         renderRecentList();
       } catch (err) {
         el('recentList').innerHTML = `<div class="empty-state">連線失敗：${escapeHtml(err.message)}</div>`;
       }
     }
 
+    function updateFilterPillCounts() {
+      const todayStr = getIsoByOffset(0);
+      const cToday = recentRecords.filter((r) => r.date === todayStr).length;
+      const cFx = recentRecords.filter((r) => r.currency.toUpperCase() !== 'TWD' && !r.hasTwdValue).length;
+      const cOpt = recentRecords.filter((r) => !(r.needType && r.satisfaction)).length;
+
+      const labelMap = {
+        all: `全部 (${recentRecords.length})`,
+        today: cToday ? `今日 (${cToday})` : '今日',
+        pending_fx: cFx ? `待核對外幣 (${cFx})` : '待核對外幣',
+        missing_opt: cOpt ? `待補選填 (${cOpt})` : '待補選填'
+      };
+      document.querySelectorAll('#recentFilterBar .filter-pill').forEach((pill) => {
+        const key = pill.dataset.filter;
+        if (labelMap[key]) pill.textContent = labelMap[key];
+      });
+    }
+
+    function calcNetContribution(r) {
+      if (EXCLUDED_NET_CATS.includes(r.mainCategory)) return 0;
+      if (r.txType === '支出') return Number(r.twdAmount) || 0;
+      if (r.txType === '退款 / 折讓') return -Math.abs(Number(r.twdAmount) || 0);
+      return 0;
+    }
+
     function renderRecentList() {
       const wrap = el('recentList');
       const kw = (el('recentSearch').value || '').trim().toLowerCase();
-      const todayStr = getTodayIso();
+      const todayStr = getIsoByOffset(0);
 
       const filtered = recentRecords.filter((r) => {
         if (currentFilter === 'today' && r.date !== todayStr) return false;
@@ -1925,7 +2177,11 @@
         return true;
       });
 
+      let netSubtotal = 0;
+      filtered.forEach((r) => { netSubtotal += calcNetContribution(r); });
+
       el('recentCountText').textContent = `顯示 ${filtered.length} / ${recentRecords.length} 筆`;
+      el('recentSubtotalText').textContent = filtered.length ? `淨支出 $${Math.round(netSubtotal).toLocaleString()}` : '';
       wrap.innerHTML = '';
 
       if (!filtered.length) {
@@ -2009,7 +2265,8 @@
       el('editActions').classList.remove('hidden');
       el('pageTitle').textContent = '編輯紀錄';
 
-      el('date').value = rec.date || getTodayIso();
+      el('date').value = rec.date || getIsoByOffset(0);
+      syncQuickDatePills();
       setSelectValueSafe('timeSlot', rec.timeSlot);
       locationTouched = true;
       setLocationValue(rec.location || '');
@@ -2040,9 +2297,26 @@
       setSelectValueSafe('satisfaction', rec.satisfaction);
       el('note').value = rec.note || '';
 
-      // 編輯模式自動展開選填區，方便補填心理欄位或備註
       el('optionalSection').open = true;
       updateCalcAndFxPreview();
+      updateOptionalBadge();
+    }
+
+    function duplicateEditingAsNew() {
+      editTarget = null;
+      el('editModeBanner').classList.add('hidden');
+      el('templateBarWrap').classList.remove('hidden');
+      el('createActions').classList.remove('hidden');
+      el('editActions').classList.add('hidden');
+      el('pageTitle').textContent = '快速記帳';
+
+      // 保留金額、分類、店家、品項與支付工具，但日期改回今天並重抓現在時段
+      setDateByOffset(0);
+      if (optionsData) autoSelectTimeSlot(optionsData.timeSlots);
+      el('optionalSection').open = false;
+      updateOptionalBadge();
+      showToast('已複製為今日新帳，確認金額後即可儲存');
+      el('origAmount').focus();
     }
 
     function exitEditMode() {
@@ -2054,7 +2328,7 @@
       el('pageTitle').textContent = '快速記帳';
 
       locationTouched = false;
-      setDefaultDate();
+      setDateByOffset(0);
       if (optionsData) {
         autoSelectTimeSlot(optionsData.timeSlots);
         selectByKeyword('txType', '支出');
@@ -2077,8 +2351,7 @@
           `&fp=${encodeURIComponent(editTarget.fp)}` +
           `&accessToken=${encodeURIComponent(accessToken)}` +
           `&t=${Date.now()}`;
-        const res = await fetch(url);
-        const data = await res.json();
+        const data = await fetchJsonWithTimeout(url);
         el('delModal').classList.remove('open');
 
         if (!data.ok) {
@@ -2098,6 +2371,40 @@
         btn.disabled = false;
         btn.textContent = '確認刪除';
       }
+    }
+
+    // ============== 設定備份 / 還原 ==============
+    function openBackupModal() {
+      const bundle = {
+        v: 2,
+        templates: getTemplates(),
+        projectMode: getProjectMode(),
+        defaultLoc: getDefaultLocation()
+      };
+      el('backupJsonArea').value = JSON.stringify(bundle, null, 2);
+      el('backupModal').classList.add('open');
+    }
+
+    function applyImportedBackup() {
+      const parsed = safeJsonParse(el('backupJsonArea').value.trim(), null);
+      if (!parsed || typeof parsed !== 'object') {
+        showToast('JSON 格式不正確，請確認內容完整');
+        return;
+      }
+      if (Array.isArray(parsed.templates)) {
+        saveTemplates(parsed.templates);
+      }
+      if (parsed.projectMode && typeof parsed.projectMode === 'object') {
+        localStorage.setItem(KEYS.PROJECT_MODE, JSON.stringify(parsed.projectMode));
+      }
+      if (typeof parsed.defaultLoc === 'string' && parsed.defaultLoc.trim()) {
+        localStorage.setItem(KEYS.DEFAULT_LOC, parsed.defaultLoc.trim());
+      }
+      loadSettingsUI();
+      locationTouched = false;
+      applyModeDefaults(true);
+      el('backupModal').classList.remove('open');
+      showToast('已成功還原模板與模式設定');
     }
 
     // ============== 輔助工具函式 ==============
@@ -2159,13 +2466,21 @@
       el('locationClear').style.display = val ? 'block' : 'none';
     }
 
-    function getTodayIso() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    function getIsoByOffset(dayOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + (dayOffset || 0));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function setDefaultDate() {
-      el('date').value = getTodayIso();
+    function setDateByOffset(dayOffset) {
+      el('date').value = getIsoByOffset(dayOffset);
+      syncQuickDatePills();
+    }
+
+    function syncQuickDatePills() {
+      const val = el('date').value;
+      el('dateTodayBtn').classList.toggle('active', val === getIsoByOffset(0));
+      el('dateYesterdayBtn').classList.toggle('active', val === getIsoByOffset(-1));
     }
 
     function autoSelectTimeSlot(timeSlots) {
@@ -2195,7 +2510,26 @@
       updateCalcAndFxPreview();
     }
 
+    function updateOptionalBadge() {
+      let count = 0;
+      if (el('needType').value) count++;
+      if (el('projectTag').value && el('projectTag').value !== '無專案') count++;
+      if (el('companion').value) count++;
+      if (el('satisfaction').value) count++;
+      if (el('motivation').value) count++;
+      if (el('note').value.trim()) count++;
+
+      const badge = el('optFilledBadge');
+      if (count > 0) {
+        badge.textContent = `已填 ${count} 項`;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
     function setSubmitting(loading) {
+      isSubmitting = loading;
       ['saveCloseBtn', 'saveMoreBtn', 'saveEditBtn', 'deleteRecordBtn'].forEach((id) => {
         if (el(id)) el(id).disabled = loading;
       });
@@ -2234,22 +2568,34 @@
       });
 
       el('syncBtn').addEventListener('click', () => loadOptions(true));
-      el('mainCategory').addEventListener('change', updateSubCategories);
+      el('mainCategory').addEventListener('change', () => {
+        updateSubCategories();
+        syncTxTypeFromCategory();
+      });
+      el('txType').addEventListener('change', syncCategoryFromTxType);
       el('currency').addEventListener('change', toggleTwdField);
 
-      // 算式鍵與輸入預覽
+      // 日期快捷切換
+      el('date').addEventListener('change', syncQuickDatePills);
+      el('dateTodayBtn').addEventListener('click', () => setDateByOffset(0));
+      el('dateYesterdayBtn').addEventListener('click', () => setDateByOffset(-1));
+
+      // 選填計數即時更新
+      ['needType', 'projectTag', 'companion', 'satisfaction', 'motivation', 'note'].forEach((id) => {
+        el(id).addEventListener('change', updateOptionalBadge);
+        el(id).addEventListener('input', updateOptionalBadge);
+      });
+
+      // 算式鍵與輸入預覽（pointerdown 阻止搶焦點，解決 iOS 鍵盤閃退與算式提前結算）
       el('origAmount').addEventListener('input', updateCalcAndFxPreview);
-      el('origAmount').addEventListener('blur', () => {
-        const parsed = evaluateExpression(el('origAmount').value);
-        if (parsed.isFormula && parsed.ok) {
-          el('origAmount').value = String(parsed.value);
-          updateCalcAndFxPreview();
-        }
-      });
       document.querySelectorAll('.calc-key[data-op]').forEach((btn) => {
-        btn.addEventListener('click', () => insertOperator(btn.dataset.op));
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          insertOperator(btn.dataset.op);
+        });
       });
-      el('calcEvalBtn').addEventListener('click', () => {
+      el('calcEvalBtn').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         const val = resolveAmountField();
         if (val === null) showToast('算式尚未完成或格式有誤');
       });
@@ -2302,6 +2648,7 @@
         exitEditMode();
         showToast('已取消編輯');
       });
+      el('duplicateEditBtn').addEventListener('click', duplicateEditingAsNew);
       el('gotoProjectSettingBtn').addEventListener('click', () => switchTab('settings'));
 
       // 刪除確認對話框
@@ -2343,6 +2690,27 @@
         showToast('已新增模板「' + name + '」');
       });
 
+      // 備份還原 Modal
+      el('openBackupModalBtn').addEventListener('click', openBackupModal);
+      el('backupCloseBtn').addEventListener('click', () => el('backupModal').classList.remove('open'));
+      el('backupCopyBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(el('backupJsonArea').value);
+          showToast('已複製設定 JSON');
+        } catch {
+          el('backupJsonArea').select();
+          showToast('請手動複製框內文字');
+        }
+      });
+      el('backupImportBtn').addEventListener('click', applyImportedBackup);
+
+      // 點擊 Modal 背景自動關閉
+      ['tplModal', 'delModal', 'backupModal'].forEach((id) => {
+        el(id).addEventListener('click', (e) => {
+          if (e.target === el(id)) el(id).classList.remove('open');
+        });
+      });
+
       // 近期紀錄頁事件
       el('reloadRecentBtn').addEventListener('click', () => loadRecentRecords(false));
       el('recentSearch').addEventListener('input', renderRecentList);
@@ -2357,15 +2725,9 @@
 
       // 設定頁事件
       el('savePmBtn').addEventListener('click', () => {
-        const pm = {
-          enabled: el('pmEnabled').checked,
-          projectTag: el('pmProjectTag').value,
-          location: el('pmLocation').value.trim(),
-          currency: el('pmCurrency').value,
-          paymentMethod: el('pmPayment').value,
-          rate: el('pmRate').value.trim()
-        };
+        const pm = readProjectModeFromUI();
         localStorage.setItem(KEYS.PROJECT_MODE, JSON.stringify(pm));
+        el('pmFields').classList.toggle('dimmed', !pm.enabled);
         locationTouched = false;
         applyModeDefaults(true);
         showToast(pm.enabled ? '已套用專案模式' : '已切換回一般模式');
@@ -2373,11 +2735,12 @@
       });
 
       el('pmEnabled').addEventListener('change', () => {
-        const pm = getProjectMode();
-        pm.enabled = el('pmEnabled').checked;
+        const pm = readProjectModeFromUI();
         localStorage.setItem(KEYS.PROJECT_MODE, JSON.stringify(pm));
+        el('pmFields').classList.toggle('dimmed', !pm.enabled);
         locationTouched = false;
         applyModeDefaults(true);
+        showToast(pm.enabled ? '專案模式已開啟' : '已切換回一般模式');
       });
 
       el('saveDefaultLocBtn').addEventListener('click', () => {

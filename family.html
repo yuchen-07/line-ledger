@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>記帳助理</title>
+  <title>家庭記帳助理</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root {
@@ -167,6 +167,8 @@
       font-size: 12px;
       word-break: break-all;
       border: 1px dashed var(--border-strong);
+      user-select: all;
+      -webkit-user-select: all;
     }
 
     /* 卡片區塊 */
@@ -856,16 +858,16 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <h1 id="pageTitle">快速記帳</h1>
+      <h1 id="pageTitle">家庭記帳</h1>
       <span id="syncStatus" class="sync-badge">準備中...</span>
     </div>
     <button type="button" class="icon-btn" id="syncBtn">同步選項</button>
   </header>
 
   <main class="container">
-    <!-- 初次白名單提示 -->
+    <!-- 白名單與未授權 User ID 顯示框 -->
     <div id="setupBanner" class="banner banner-setup">
-      <div><strong>初次安全設定：</strong>請複製下方 LINE User ID， <code>ALLOWED_USER_IDS</code>。</div>
+      <div><strong id="setupBannerTitle">帳號尚未加入家庭白名單：</strong><span id="setupBannerDesc">請複製下方 LINE User ID 傳給管理員加入權限後，點右上角「同步選項」即可開始使用。</span></div>
       <div id="detectedUserId" class="userid-box"></div>
       <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" id="copyUserIdBtn">一鍵複製 User ID</button>
     </div>
@@ -873,7 +875,7 @@
     <!-- 錯誤提示 -->
     <div id="errorBanner" class="banner banner-error"></div>
 
-    <!-- ==================== 分頁 1：快速記帳 / 編輯 ==================== -->
+    <!-- ==================== 分頁 1：家庭記帳 / 編輯 ==================== -->
     <section id="tab-entry" class="tab-pane active">
       <!-- 編輯中提示條 -->
       <div id="editModeBanner" class="banner banner-edit hidden">
@@ -960,7 +962,7 @@
 
           <div class="field">
             <label for="item">品項</label>
-            <input id="item" type="text" placeholder="例如：鍋貼10顆、機車92加滿" />
+            <input id="item" type="text" placeholder="例如：生鮮蔬果、便當、日用品" />
           </div>
         </div>
 
@@ -1033,7 +1035,7 @@
             </div>
             <div class="field">
               <label for="note">備註心得</label>
-              <textarea id="note" placeholder="記錄消費心得、折價資訊或檢討..."></textarea>
+              <textarea id="note" placeholder="記錄消費備註、折價資訊或明細補充..."></textarea>
             </div>
           </div>
         </details>
@@ -1129,7 +1131,7 @@
         <div class="field">
           <label for="defaultLocInput">一般模式預設地點 / 城市</label>
           <div style="display:flex; gap:8px;">
-            <input id="defaultLocInput" type="text" placeholder="例如：苗栗、高雄" />
+            <input id="defaultLocInput" type="text" placeholder="例如：高雄、台北 / 新北" />
             <button type="button" class="btn btn-secondary btn-sm" id="saveDefaultLocBtn" style="white-space:nowrap;">套用</button>
           </div>
         </div>
@@ -1183,7 +1185,7 @@
       <p class="modal-desc">將目前表單的分類、支付工具、店家與品項存成一鍵快選按鈕。</p>
       <div class="field">
         <label for="tplNameInput" class="req">模板顯示名稱</label>
-        <input id="tplNameInput" type="text" maxlength="16" placeholder="例如：宿舍洗烘衣、機車加油" />
+        <input id="tplNameInput" type="text" maxlength="16" placeholder="例如：全聯採買、早餐、加油" />
       </div>
       <div class="field" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
         <input id="tplIncludeAmt" type="checkbox" style="width:18px; height:18px; appearance:auto; -webkit-appearance:auto;" />
@@ -1227,45 +1229,36 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ============== 基礎設定 ==============
+    // ============== Family 家庭版基礎設定 ==============
     const LIFF_ID = '2013043857-V8Vi08pk';
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzIxWnpNgiNqWTGaph6xy3U88Ym09EJSwZaYeKqutZ4boq7gxjohqkKT0ewwAT_S-8HkQ/exec';
     const FALLBACK_DEFAULT_LOCATION = '高雄';
     const EXCLUDED_NET_CATS = ['收入', '內部轉帳', '其他'];
 
+    // 與個人版 index.html 完全隔離的獨立本機儲存空間
     const KEYS = {
-      OPTIONS: 'LINE_LEDGER_OPTIONS_CACHE_V2',
-      TEMPLATES: 'LINE_LEDGER_TEMPLATES_V2',
-      PROJECT_MODE: 'LINE_LEDGER_PROJECT_MODE_V2',
-      DEFAULT_LOC: 'LINE_LEDGER_DEFAULT_LOC_V2',
-      USAGE_FREQ: 'LINE_LEDGER_FREQ_V2'
+      OPTIONS: 'FAMILY_LEDGER_OPTIONS_CACHE_V1',
+      TEMPLATES: 'FAMILY_LEDGER_TEMPLATES_V1',
+      PROJECT_MODE: 'FAMILY_LEDGER_PROJECT_MODE_V1',
+      DEFAULT_LOC: 'FAMILY_LEDGER_DEFAULT_LOC_V1',
+      USAGE_FREQ: 'FAMILY_LEDGER_FREQ_V1'
     };
 
+    // 家庭日常預設模板（可隨時在表單新增或於設定頁排序／移除）
     const STARTER_TEMPLATES = [
       {
-        id: 'tpl_laundry',
-        name: '宿舍洗烘衣',
-        origAmount: '40',
-        txType: '支出',
-        mainCategory: '日常生活',
-        subCategory: '洗/烘衣',
-        paymentMethod: '現金',
-        merchant: '宿舍洗烘衣機',
-        item: '洗20、烘20'
-      },
-      {
-        id: 'tpl_gas',
-        name: '機車加油',
+        id: 'ftpl_breakfast',
+        name: '早餐現金',
         origAmount: '',
         txType: '支出',
-        mainCategory: '交通',
-        subCategory: '油資',
-        paymentMethod: '富邦簽帳金融卡',
-        merchant: '中油',
-        item: '機車92加滿'
+        mainCategory: '飲食',
+        subCategory: '早餐',
+        paymentMethod: '現金',
+        merchant: '',
+        item: ''
       },
       {
-        id: 'tpl_lunch',
+        id: 'ftpl_lunch',
         name: '午餐現金',
         origAmount: '',
         txType: '支出',
@@ -1276,7 +1269,7 @@
         item: ''
       },
       {
-        id: 'tpl_dinner',
+        id: 'ftpl_dinner',
         name: '晚餐現金',
         origAmount: '',
         txType: '支出',
@@ -1285,12 +1278,35 @@
         paymentMethod: '現金',
         merchant: '',
         item: ''
+      },
+      {
+        id: 'ftpl_pxmart',
+        name: '全聯採買',
+        origAmount: '',
+        txType: '支出',
+        mainCategory: '日常生活',
+        subCategory: '日用消耗品',
+        paymentMethod: '現金',
+        merchant: '全聯福利中心',
+        item: ''
+      },
+      {
+        id: 'ftpl_gas',
+        name: '加油',
+        origAmount: '',
+        txType: '支出',
+        mainCategory: '交通',
+        subCategory: '油資',
+        paymentMethod: '現金',
+        merchant: '中油',
+        item: ''
       }
     ];
 
     // ============== 全域狀態 ==============
     let accessToken = '';
     let currentUserId = '';
+    let isAuthorized = false;
     let optionsData = null;
     let recentRecords = [];
     let recentLoaded = false;
@@ -1303,7 +1319,7 @@
 
     const el = (id) => document.getElementById(id);
 
-    // ============== 初始化流程（含 Phase 3.3 修補 ＋ 併發加速） ==============
+    // ============== 初始化流程 ==============
     async function initApp() {
       setDateByOffset(0);
       bindEvents();
@@ -1311,12 +1327,11 @@
       renderTemplateManageList();
       loadSettingsUI();
 
-      // 若網址一開始就帶有 tab=recent 或 tab=settings，立刻切過去減少等待體感
       if (pendingDeepLink.tab === 'recent' || pendingDeepLink.tab === 'settings') {
         switchTab(pendingDeepLink.tab);
       }
 
-      // 先載入本機快取選項，讓表單瞬間可操作
+      // 先載入家庭版獨立快取選項，讓表單瞬間可操作
       const cached = safeJsonParse(localStorage.getItem(KEYS.OPTIONS), null);
       if (cached) {
         optionsData = cached;
@@ -1333,7 +1348,6 @@
         }
         accessToken = liff.getAccessToken();
 
-        // Phase 3.3 修補：liff.init() 後補讀一次網址參數，確保 iOS liff.state 已還原
         const refreshedLink = parseUrlParams();
         if (refreshedLink.tab) pendingDeepLink = refreshedLink;
 
@@ -1365,7 +1379,6 @@
       }
     }
 
-    // Phase 3.3 修補：完整相容 iOS / Android LINE LIFF 的 liff.state
     function parseUrlParams() {
       const sp = new URLSearchParams(window.location.search);
       let tab = sp.get('tab') || '';
@@ -1417,11 +1430,11 @@
       if (navBtn) navBtn.classList.add('active');
 
       const titles = {
-        entry: editTarget ? '編輯紀錄' : '快速記帳',
+        entry: editTarget ? '編輯紀錄' : '家庭記帳',
         recent: '近期紀錄',
         settings: '助理設定'
       };
-      el('pageTitle').textContent = titles[tabName] || '記帳助理';
+      el('pageTitle').textContent = titles[tabName] || '家庭記帳助理';
 
       if (tabName === 'recent' && !recentLoaded && accessToken) {
         loadRecentRecords(false);
@@ -1433,7 +1446,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    // ============== API：選項讀取 ==============
+    // ============== API：選項讀取（含未授權 User ID 自動顯示與複製） ==============
     async function loadOptions(forceRefresh) {
       el('syncStatus').textContent = forceRefresh ? '同步中...' : '連線中...';
       try {
@@ -1441,17 +1454,40 @@
         const data = await fetchJsonWithTimeout(url);
 
         if (!data.ok) {
-          if (data.needSetup && data.detectedUserId) {
-            el('detectedUserId').textContent = data.detectedUserId;
+          isAuthorized = false;
+          setSubmitButtonsDisabled(true);
+
+          // 優先使用後端回傳的 detectedUserId，若無則嘗試從 LIFF 本機讀取作為備援
+          let detectedId = data.detectedUserId || '';
+          if (!detectedId) {
+            try {
+              const prof = await liff.getProfile();
+              if (prof && prof.userId) detectedId = prof.userId;
+            } catch {}
+          }
+
+          if (detectedId) {
+            el('detectedUserId').textContent = detectedId;
+            el('setupBannerTitle').textContent = data.needSetup
+              ? '初次安全設定：'
+              : '此 LINE 帳號尚未加入家庭白名單：';
+            el('setupBannerDesc').textContent = data.needSetup
+              ? '請複製下方 LINE User ID，貼入 Apps Script 指令碼屬性 ALLOWED_USER_IDS 後重試。'
+              : '請點下方按鈕複製你的 LINE User ID 傳給管理員，加入 ALLOWED_USER_IDS 與 NOTIFY_USER_IDS 後，再點右上角「同步選項」。';
             el('setupBanner').style.display = 'block';
-            el('syncStatus').textContent = '待設白名單';
+            el('errorBanner').style.display = 'none';
+            el('syncStatus').textContent = data.needSetup ? '待設白名單' : '未授權帳號';
+            el('sysUserInfo').textContent = `目前 LINE ID（未授權）：${detectedId}`;
             return;
           }
+
           showError(data.error || '無法讀取選項設定');
           el('syncStatus').textContent = '讀取失敗';
           return;
         }
 
+        isAuthorized = true;
+        setSubmitButtonsDisabled(false);
         el('errorBanner').style.display = 'none';
         el('setupBanner').style.display = 'none';
         currentUserId = data.userId || '';
@@ -1467,7 +1503,7 @@
           ? `已驗證 LINE ID：${currentUserId.slice(0, 8)}...${currentUserId.slice(-4)}`
           : 'LINE 驗證正常';
 
-        if (forceRefresh) showToast('已同步最新試算表選項');
+        if (forceRefresh) showToast('已同步最新家庭試算表選項');
       } catch (err) {
         showError('連線 GAS 失敗：' + err.message);
         el('syncStatus').textContent = '連線失敗';
@@ -1497,7 +1533,6 @@
       fillSelect('motivation', opt.motivations, true);
       fillSelect('satisfaction', opt.satisfactions, true);
 
-      // 設定頁的專案模式下拉選單
       fillSelect('pmProjectTag', opt.projectTags, true);
       fillSelect('pmCurrency', opt.currencies, false);
       fillSelect('pmPayment', opt.paymentMethods, true);
@@ -1971,8 +2006,8 @@
     // ============== 新增 / 編輯送出與刪除 ==============
     async function submitRecord(closeAfterSave) {
       if (isSubmitting) return;
-      if (!accessToken) {
-        showError('尚未取得 LINE 憑證，請重新開啟表單。');
+      if (!accessToken || !isAuthorized) {
+        showError('尚未完成權限驗證，請先確認帳號已加入白名單並點右上角「同步選項」。');
         return;
       }
 
@@ -2068,7 +2103,7 @@
         bumpUsageFreq('locations', record.location);
         recentLoaded = false;
 
-        // 觸發 Phase 1 免費 Reply 莫蘭迪收據與實餘卡片
+        // 觸發免費 Reply 莫蘭迪收據與家庭實餘卡片（後端同時已推播給另一位家人）
         if (liff.isInClient()) {
           try {
             const detail = [record.merchant, record.item].filter(Boolean).join(' - ');
@@ -2308,9 +2343,8 @@
       el('templateBarWrap').classList.remove('hidden');
       el('createActions').classList.remove('hidden');
       el('editActions').classList.add('hidden');
-      el('pageTitle').textContent = '快速記帳';
+      el('pageTitle').textContent = '家庭記帳';
 
-      // 保留金額、分類、店家、品項與支付工具，但日期改回今天並重抓現在時段
       setDateByOffset(0);
       if (optionsData) autoSelectTimeSlot(optionsData.timeSlots);
       el('optionalSection').open = false;
@@ -2325,7 +2359,7 @@
       el('templateBarWrap').classList.remove('hidden');
       el('createActions').classList.remove('hidden');
       el('editActions').classList.add('hidden');
-      el('pageTitle').textContent = '快速記帳';
+      el('pageTitle').textContent = '家庭記帳';
 
       locationTouched = false;
       setDateByOffset(0);
@@ -2528,11 +2562,15 @@
       }
     }
 
+    function setSubmitButtonsDisabled(disabled) {
+      ['saveCloseBtn', 'saveMoreBtn', 'saveEditBtn', 'deleteRecordBtn'].forEach((id) => {
+        if (el(id)) el(id).disabled = disabled;
+      });
+    }
+
     function setSubmitting(loading) {
       isSubmitting = loading;
-      ['saveCloseBtn', 'saveMoreBtn', 'saveEditBtn', 'deleteRecordBtn'].forEach((id) => {
-        if (el(id)) el(id).disabled = loading;
-      });
+      setSubmitButtonsDisabled(loading || !isAuthorized);
       el('saveCloseBtn').textContent = loading ? '儲存中...' : '儲存並關閉';
       el('saveEditBtn').textContent = loading ? '更新中...' : '儲存修改';
     }
@@ -2562,7 +2600,6 @@
 
     // ============== 事件綁定 ==============
     function bindEvents() {
-      // 底部導覽切換
       document.querySelectorAll('.nav-item').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
@@ -2575,18 +2612,15 @@
       el('txType').addEventListener('change', syncCategoryFromTxType);
       el('currency').addEventListener('change', toggleTwdField);
 
-      // 日期快捷切換
       el('date').addEventListener('change', syncQuickDatePills);
       el('dateTodayBtn').addEventListener('click', () => setDateByOffset(0));
       el('dateYesterdayBtn').addEventListener('click', () => setDateByOffset(-1));
 
-      // 選填計數即時更新
       ['needType', 'projectTag', 'companion', 'satisfaction', 'motivation', 'note'].forEach((id) => {
         el(id).addEventListener('change', updateOptionalBadge);
         el(id).addEventListener('input', updateOptionalBadge);
       });
 
-      // 算式鍵與輸入預覽（pointerdown 阻止搶焦點，解決 iOS 鍵盤閃退與算式提前結算）
       el('origAmount').addEventListener('input', updateCalcAndFxPreview);
       document.querySelectorAll('.calc-key[data-op]').forEach((btn) => {
         btn.addEventListener('pointerdown', (e) => {
@@ -2600,7 +2634,6 @@
         if (val === null) showToast('算式尚未完成或格式有誤');
       });
 
-      // 店家模糊搜尋
       const mInput = el('merchantInput');
       const mClear = el('merchantClear');
       const mList = el('merchantList');
@@ -2616,7 +2649,6 @@
         mInput.focus();
       });
 
-      // 地點模糊搜尋
       const locInput = el('locationInput');
       const locClear = el('locationClear');
       const locList = el('locationList');
@@ -2635,7 +2667,6 @@
         renderComboSuggestions('locationInput', 'locationList', 'locationClear', optionsData && optionsData.locations, 'locations', true);
       });
 
-      // 表單送出與編輯控制
       el('ledgerForm').addEventListener('submit', (e) => {
         e.preventDefault();
         submitRecord(true);
@@ -2651,7 +2682,6 @@
       el('duplicateEditBtn').addEventListener('click', duplicateEditingAsNew);
       el('gotoProjectSettingBtn').addEventListener('click', () => switchTab('settings'));
 
-      // 刪除確認對話框
       el('deleteRecordBtn').addEventListener('click', () => {
         if (!editTarget) return;
         const s = editTarget.snapshot;
@@ -2662,7 +2692,6 @@
       el('delModalCancel').addEventListener('click', () => el('delModal').classList.remove('open'));
       el('delModalConfirm').addEventListener('click', confirmDeleteEditingRecord);
 
-      // 模板 Modal
       el('saveCurrentAsTplBtn').addEventListener('click', openSaveTemplateModal);
       el('tplModalCancel').addEventListener('click', () => el('tplModal').classList.remove('open'));
       el('tplModalSave').addEventListener('click', () => {
@@ -2673,7 +2702,7 @@
         }
         const resolved = evaluateExpression(el('origAmount').value);
         const newTpl = {
-          id: 'tpl_' + Date.now(),
+          id: 'ftpl_' + Date.now(),
           name,
           origAmount: el('tplIncludeAmt').checked && resolved.ok ? String(resolved.value) : '',
           txType: el('txType').value,
@@ -2690,7 +2719,6 @@
         showToast('已新增模板「' + name + '」');
       });
 
-      // 備份還原 Modal
       el('openBackupModalBtn').addEventListener('click', openBackupModal);
       el('backupCloseBtn').addEventListener('click', () => el('backupModal').classList.remove('open'));
       el('backupCopyBtn').addEventListener('click', async () => {
@@ -2704,14 +2732,12 @@
       });
       el('backupImportBtn').addEventListener('click', applyImportedBackup);
 
-      // 點擊 Modal 背景自動關閉
       ['tplModal', 'delModal', 'backupModal'].forEach((id) => {
         el(id).addEventListener('click', (e) => {
           if (e.target === el(id)) el(id).classList.remove('open');
         });
       });
 
-      // 近期紀錄頁事件
       el('reloadRecentBtn').addEventListener('click', () => loadRecentRecords(false));
       el('recentSearch').addEventListener('input', renderRecentList);
       document.querySelectorAll('#recentFilterBar .filter-pill').forEach((pill) => {
@@ -2723,7 +2749,6 @@
         });
       });
 
-      // 設定頁事件
       el('savePmBtn').addEventListener('click', () => {
         const pm = readProjectModeFromUI();
         localStorage.setItem(KEYS.PROJECT_MODE, JSON.stringify(pm));
@@ -2753,7 +2778,7 @@
 
       el('resetTplBtn').addEventListener('click', () => {
         saveTemplates(STARTER_TEMPLATES.slice());
-        showToast('已恢復預設範例模板');
+        showToast('已恢復家庭預設模板');
       });
 
       el('forceSyncSettingsBtn').addEventListener('click', () => loadOptions(true));
